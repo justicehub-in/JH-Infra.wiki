@@ -1,19 +1,3 @@
-### Reference Documentation
-
-* [Install CKAN from source](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html)
-* [Install and use Solr 6.5 with CKAN](https://github.com/ckan/ckan/wiki/Install-and-use-Solr-6.5-with-CKAN)
-* [CKAN Datastore Extension](https://docs.ckan.org/en/2.8/maintaining/datastore.html)
-* [CKAN: Creating a sysadmin user](https://docs.ckan.org/en/2.8/maintaining/getting-started.html#create-admin-user)
-
-### Ref Threads on SO
-
-* [solr on ubuntu 18.04 with ckan 2.8.2](https://github.com/ckan/ckan/issues/4916)
-* [Source install docs for Ubuntu 18.04 don't work with solr-jetty](https://github.com/ckan/ckan/issues/4762)
-* [Is it possible to install ckan on ubuntu 18.04?](https://github.com/ckan/ckan/issues/4311)
-* [How do I change the number of open files limit in Linux?](https://stackoverflow.com/questions/34588/how-do-i-change-the-number-of-open-files-limit-in-linux/)
-* [How do I increase the open files limit for a non-root user?](https://askubuntu.com/questions/162229/how-do-i-increase-the-open-files-limit-for-a-non-root-user)
-* [Solr Error This Indexschema is not mutable](https://stackoverflow.com/questions/31719955/solr-error-this-indexschema-is-not-mutable)
-
 ### Configuration
 
 * Ubuntu 18.04
@@ -23,19 +7,45 @@
 
     screen -S ckan
     sudo su ubuntu
+    sudo apt-get update
 
 * [Install the required packages](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#install-the-required-packages)
 
+        sudo apt-get install python-dev postgresql libpq-dev python-pip python-virtualenv git-core solr-jetty openjdk-8-jdk redis-server
 * [Install CKAN into a Python virtual environment](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#install-ckan-into-a-python-virtual-environment)
 
-        NOTE: virtualenv-name : ckan-env
-        NOTE: use the stable ckan version and not the development version for pip install ckan
+        mkdir -p ~/ckan/lib
+        sudo ln -s ~/ckan/lib /usr/lib/ckan
+        mkdir -p ~/ckan/etc
+        sudo ln -s ~/ckan/etc /etc/ckan
+
+        sudo mkdir -p /usr/lib/ckan/ckan-env
+        sudo chown `whoami` /usr/lib/ckan/ckan-env
+        virtualenv --no-site-packages /usr/lib/ckan/ckan-env
+        . /usr/lib/ckan/ckan-env/bin/activate
+        pip install setuptools==36.1
+        pip install -e 'git+https://github.com/ckan/ckan.git@ckan-2.8.2#egg=ckan'
+        pip install -r /usr/lib/ckan/default/src/ckan/requirements.txt
+        deactivate
+        . /usr/lib/ckan/default/bin/activate
 
 * [Setup a PostgreSQL database](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#setup-a-postgresql-database)
 
-        NOTE: change the db user and db name
+        sudo -u postgres createuser -S -D -R -P <db_owner_name>
+        sudo -u postgres createdb -O <db_owner_name> db_name> -E utf-8
 
 * [Create a CKAN config file](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#create-a-ckan-config-file)
+
+        sudo mkdir -p /etc/ckan/default
+        sudo chown -R `whoami` /etc/ckan/
+        sudo chown -R `whoami` ~/ckan/etc
+        paster make-config ckan /etc/ckan/default/development.ini
+
+    * Edit the development.ini file in a text editor, changing the following options:
+
+            sqlalchemy.url = postgresql://<db_owner_name>:<owner_password>@localhost/<db_name>
+            ckan.site_id = default
+            ckan.site_url = http://<server_ip | domain_name>:5000
 
 * Setup Solr
 
@@ -67,15 +77,78 @@
     * Restart solr:
 
             sudo service solr restart
-    * Finally, change the solr_url setting in your CKAN configuration file (/etc/ckan/default/development.ini) to point to your Solr server, for example:
+    * Finally, change the solr_url setting in your CKAN configuration file `(/etc/ckan/default/development.ini)` to point to your Solr server, for example:
 
-            solr_url=http://<server_ip>:8983/solr
+            solr_url=http://<server_ip>:8983/solr/ckan
 
 * [Link to who.ini](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#link-to-who-ini)
+
+        ln -s /usr/lib/ckan/ckan-env/src/ckan/who.ini /etc/ckan/default/who.ini
+
 * [Create database tables](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#create-database-tables)
+
+        cd /usr/lib/ckan/ckan-env/src/ckan
+        paster db init -c /etc/ckan/default/development.ini
 * [Set up the DataStore](https://docs.ckan.org/en/2.8/maintaining/datastore.html#setting-up-the-datastore)
 
-        NOTE: rename the db for datastore
-        NOTE: We have not yet set DataPusher
+    * Enable the plugin
+
+            ckan.plugins = datastore
+
+    * setup the database
+
+            sudo -u postgres createuser -S -D -R -P -l <datastore_owner_name>
+            sudo -u postgres createdb -O <db_owner_name> <datastore_db_name> -E utf-8
+
+    * set URLs
+
+            ckan.datastore.write_url = postgresql://<db_owner_name>:<db_owner_password>@localhost/<datastore_db_name>
+            ckan.datastore.read_url = postgresql://<datastore_owner_name>:<datastore_owner_password>@localhost/<datastore_db_name>
+
+    * set permissions
+
+            paster --plugin=ckan datastore set-permissions -c /etc/ckan/default/development.ini | sudo -u postgres psql --set ON_ERROR_STOP=1
+
+            NOTE: We have not yet set DataPusher
+* [Creating a sysadmin user](https://docs.ckan.org/en/2.8/maintaining/getting-started.html#create-admin-user)
+
+        paster sysadmin add <admin_username> email=<admin_email> name=<admin_name> -c /etc/ckan/default/development.ini
 * [You’re done!](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#you-re-done)
+
+        cd /usr/lib/ckan/default/src/ckan
+        paster serve /etc/ckan/default/development.ini
 * [Deploy a source install](https://docs.ckan.org/en/2.8/maintaining/installing/deployment.html)
+
+### Troubleshooting
+
+> Can't load schema /var/solr/data/ckan/conf/schema.xml: Setting defaultSearchField in schema not supported since Solr 7
+
+Edit `/usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml` and comment the lines containing `defaultSearchField` and `solrQueryParser`.
+
+> fieldType 'text_general' not found in the schema
+
+Edit the file `/usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml` and change the following fields in the following manner.
+
+    textgen > text_general
+    tdate > pdate
+    tdates > pdates
+    tlong > plong
+    tlongs > plongs
+    tdouble > pdouble
+    tdoubles > pdoubles
+
+### Reference Documentation
+
+* [Install CKAN from source](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html)
+* [Install and use Solr 6.5 with CKAN](https://github.com/ckan/ckan/wiki/Install-and-use-Solr-6.5-with-CKAN)
+* [CKAN Datastore Extension](https://docs.ckan.org/en/2.8/maintaining/datastore.html)
+* [CKAN: Creating a sysadmin user](https://docs.ckan.org/en/2.8/maintaining/getting-started.html#create-admin-user)
+
+### Ref Threads on SO
+
+* [solr on ubuntu 18.04 with ckan 2.8.2](https://github.com/ckan/ckan/issues/4916)
+* [Source install docs for Ubuntu 18.04 don't work with solr-jetty](https://github.com/ckan/ckan/issues/4762)
+* [Is it possible to install ckan on ubuntu 18.04?](https://github.com/ckan/ckan/issues/4311)
+* [How do I change the number of open files limit in Linux?](https://stackoverflow.com/questions/34588/how-do-i-change-the-number-of-open-files-limit-in-linux/)
+* [How do I increase the open files limit for a non-root user?](https://askubuntu.com/questions/162229/how-do-i-increase-the-open-files-limit-for-a-non-root-user)
+* [Solr Error This Indexschema is not mutable](https://stackoverflow.com/questions/31719955/solr-error-this-indexschema-is-not-mutable)
