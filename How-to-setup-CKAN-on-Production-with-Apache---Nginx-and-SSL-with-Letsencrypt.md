@@ -129,19 +129,23 @@ By this one:
             client_max_body_size 100M;
 
             location / {
-            proxy_pass http://127.0.0.1:8080/;
-            proxy_set_header X-Url-Scheme $scheme;
-            proxy_set_header Host $host;
-            proxy_cache cache;
-            proxy_cache_bypass $cookie_auth_tkt;
-            proxy_no_cache $cookie_auth_tkt;
-            proxy_cache_valid 30m;
-            proxy_cache_key $host$scheme$proxy_host$request_uri;
-            # In emergency comment out line to force caching
-            # proxy_ignore_headers X-Accel-Expires Expires Cache-Control;
+                proxy_pass http://127.0.0.1:8080/;
+                proxy_set_header X-Url-Scheme $scheme;
+                proxy_set_header Host $host;
+                proxy_cache cache;
+                proxy_cache_bypass $cookie_auth_tkt;
+                proxy_no_cache $cookie_auth_tkt;
+                proxy_cache_valid 30m;
+                proxy_cache_key $host$scheme$proxy_host$request_uri;
+                # In emergency comment out line to force caching
+                # proxy_ignore_headers X-Accel-Expires Expires Cache-Control;
+            }
         }
-
-    }
+        server {
+            listen 80;
+            server_name justicehub.in;
+            rewrite ^ https://$server_name$request_uri? permanent;
+        }
 
 * Enable nginx site
 
