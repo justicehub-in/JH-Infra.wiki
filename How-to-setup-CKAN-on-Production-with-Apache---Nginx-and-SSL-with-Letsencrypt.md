@@ -1,3 +1,5 @@
+_NOTE: Please first follow the instructions [here](https://github.com/justicehub-in/JH-Infra/wiki/How-to-setup-CKAN-on-Dev-server) to setup CKAN on developemnt._
+
 ### Why not paster + Nginx
 
 * [Should I use nginx+uwsgi or apache+modwsgi?](https://stackoverflow.com/a/52218924/3860168)
