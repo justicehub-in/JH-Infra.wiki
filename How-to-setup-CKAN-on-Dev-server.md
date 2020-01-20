@@ -25,9 +25,9 @@
         . /usr/lib/ckan/ckan-env/bin/activate
         pip install setuptools==36.1
         pip install -e 'git+https://github.com/ckan/ckan.git@ckan-2.8.2#egg=ckan'
-        pip install -r /usr/lib/ckan/default/src/ckan/requirements.txt
+        pip install -r /usr/lib/ckan/ckan-env/src/ckan/requirements.txt
         deactivate
-        . /usr/lib/ckan/default/bin/activate
+        . /usr/lib/ckan/ckan-env/bin/activate
 
 * [Setup a PostgreSQL database](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#setup-a-postgresql-database)
 
@@ -73,7 +73,7 @@
     * Next, remove the `managed-schema` file
     * and symlink the schema.xml from CKAN:
 
-            ln -s /usr/lib/ckan/default/src/ckan/ckan/config/solr/schema.xml schema.xml
+            ln -s /usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml schema.xml
     * Restart solr:
 
             sudo service solr restart
@@ -115,7 +115,7 @@
         paster sysadmin add <admin_username> email=<admin_email> name=<admin_name> -c /etc/ckan/default/development.ini
 * [You’re done!](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#you-re-done)
 
-        cd /usr/lib/ckan/default/src/ckan
+        cd /usr/lib/ckan/ckan-env/src/ckan
         paster serve /etc/ckan/default/development.ini
 * [Deploy a source install](https://docs.ckan.org/en/2.8/maintaining/installing/deployment.html)
 
