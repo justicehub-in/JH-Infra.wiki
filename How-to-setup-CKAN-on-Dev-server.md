@@ -11,7 +11,7 @@
 
 * [Install the required packages](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#install-the-required-packages)
 
-        sudo apt-get install python-dev postgresql libpq-dev python-pip python-virtualenv git-core solr-jetty openjdk-8-jdk redis-server
+        sudo apt-get install python-dev postgresql libpq-dev python-pip python-virtualenv git-core openjdk-8-jdk redis-server
 * [Install CKAN into a Python virtual environment](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#install-ckan-into-a-python-virtual-environment)
 
         mkdir -p ~/ckan/lib
