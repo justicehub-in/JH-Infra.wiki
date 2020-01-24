@@ -90,6 +90,16 @@
         cd /usr/lib/ckan/ckan-env/src/ckan
         paster db init -c /etc/ckan/default/development.ini
 
+* [Creating a sysadmin user](https://docs.ckan.org/en/2.8/maintaining/getting-started.html#create-admin-user)
+
+        paster sysadmin add <admin_username> email=<admin_email> name=<admin_name> -c /etc/ckan/default/development.ini
+* [You’re done!](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#you-re-done)
+
+        cd /usr/lib/ckan/ckan-env/src/ckan
+        paster serve /etc/ckan/default/development.ini
+
+### Configure Storage
+
 * [Set up storage](https://docs.ckan.org/en/2.8/maintaining/filestore.html#setup-file-uploads)
 
     * Create the directory for uploads
@@ -124,13 +134,9 @@
             paster --plugin=ckan datastore set-permissions -c /etc/ckan/default/development.ini | sudo -u postgres psql --set ON_ERROR_STOP=1
 
             NOTE: We have not yet set DataPusher
-* [Creating a sysadmin user](https://docs.ckan.org/en/2.8/maintaining/getting-started.html#create-admin-user)
 
-        paster sysadmin add <admin_username> email=<admin_email> name=<admin_name> -c /etc/ckan/default/development.ini
-* [You’re done!](https://docs.ckan.org/en/2.8/maintaining/installing/install-from-source.html#you-re-done)
+### Deploy
 
-        cd /usr/lib/ckan/ckan-env/src/ckan
-        paster serve /etc/ckan/default/development.ini
 * [Deploy a source install](https://docs.ckan.org/en/2.8/maintaining/installing/deployment.html)
 
 ### Troubleshooting
