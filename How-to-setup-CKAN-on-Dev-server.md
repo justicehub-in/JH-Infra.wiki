@@ -89,6 +89,20 @@
 
         cd /usr/lib/ckan/ckan-env/src/ckan
         paster db init -c /etc/ckan/default/development.ini
+
+* [Set up storage](https://docs.ckan.org/en/2.8/maintaining/filestore.html#setup-file-uploads)
+
+    * Create the directory for uploads
+
+            sudo mkdir -p /var/lib/ckan/justice-hub-uploads
+
+    * Add the following line to your CKAN config file (`/etc/ckan/default/production.ini`), after the `[app:main]` line:
+
+            ckan.storage_path = /var/lib/ckan/justice-hub-uploads
+    * Set the permission of your `storage_path` directory. For example if you’re running CKAN with Apache, then Apache’s user (`www-data` on Ubuntu) must have read, write and execute permissions for the `storage_path`
+
+            sudo chown www-data:www-data /var/lib/ckan/justice-hub-uploads
+            sudo chmod u+rwx /var/lib/ckan/justice-hub-uploads
 * [Set up the DataStore](https://docs.ckan.org/en/2.8/maintaining/datastore.html#setting-up-the-datastore)
 
     * Enable the plugin
