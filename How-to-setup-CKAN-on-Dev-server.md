@@ -52,7 +52,7 @@
     * Docs: https://github.com/ckan/ckan/wiki/Install-and-use-Solr-6.5-with-CKAN
     * Download the source and extract:
 
-            wget http://apachemirror.wuchna.com/lucene/solr/8.3.1/solr-8.3.1.zip
+            wget https://archive.apache.org/dist/lucene/solr/8.3.1/solr-8.3.1.zip
             unzip solr-8.3.1.zip
     * Install using the shell script
 
