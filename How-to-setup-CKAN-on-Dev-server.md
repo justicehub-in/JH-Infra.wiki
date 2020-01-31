@@ -71,9 +71,22 @@
             <schemaFactory class="ClassicIndexSchemaFactory"/>
     * Comment the element `add-schema-fields` from `<updateRequestProcessorChain`'s `processor` attribute.
     * Next, remove the `managed-schema` file
-    * and symlink the schema.xml from CKAN:
+    * Edit the `/usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml` file
 
-            ln -s /usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml schema.xml
+      * Comment the lines containing `defaultSearchField` and `solrQueryParser`.
+      * Change the following as below:
+            
+              textgen > text_general
+              tdate > pdate
+              tdates > pdates
+              tlong > plong
+              tlongs > plongs
+              tdouble > pdouble
+              tdoubles > pdoubles
+
+    * and copy the schema.xml to solr:
+
+            cp /usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml schema.xml
     * Restart solr:
 
             sudo service solr restart
@@ -138,24 +151,6 @@
 ### Deploy
 
 * [Deploy a source install](https://docs.ckan.org/en/2.8/maintaining/installing/deployment.html)
-
-### Troubleshooting
-
-> Can't load schema /var/solr/data/ckan/conf/schema.xml: Setting defaultSearchField in schema not supported since Solr 7
-
-Edit `/usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml` and comment the lines containing `defaultSearchField` and `solrQueryParser`.
-
-> fieldType 'text_general' not found in the schema
-
-Edit the file `/usr/lib/ckan/ckan-env/src/ckan/ckan/config/solr/schema.xml` and change the following fields in the following manner.
-
-    textgen > text_general
-    tdate > pdate
-    tdates > pdates
-    tlong > plong
-    tlongs > plongs
-    tdouble > pdouble
-    tdoubles > pdoubles
 
 ### Reference Documentation
 
